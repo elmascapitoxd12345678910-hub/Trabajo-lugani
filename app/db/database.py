@@ -10,12 +10,18 @@ if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
 
 # Si la URL es SQLite (por ejemplo en tests locales), requiere connect_args específicos
-connect_args = {"check_same_thread": False} if db_url.startswith("sqlite") else {}
+is_sqlite = db_url.startswith("sqlite")
+connect_args = {"check_same_thread": False} if is_sqlite else {}
+engine_kwargs: dict = {
+    "connect_args": connect_args,
+    "pool_pre_ping": True,
+}
+if not is_sqlite:
+    engine_kwargs["pool_recycle"] = 300
 
 engine = create_engine(
     db_url,
-    connect_args=connect_args,
-    pool_pre_ping=True,
+    **engine_kwargs,
 )
 
 SessionLocal = sessionmaker(

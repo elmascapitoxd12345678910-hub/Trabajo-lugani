@@ -17,9 +17,10 @@ __pycache__/
 # Archivos subidos / multimedia local
 uploads/
 
-# Base de datos local de desarrollo / SQLite / tests
+# Base de datos local de desarrollo / SQLite / tests / respaldos
 *.db
 *.sqlite3
+*.sql
 
 # Archivos y carpetas del sistema
 .DS_Store
