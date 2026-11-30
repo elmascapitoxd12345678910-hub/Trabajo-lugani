@@ -12,13 +12,14 @@ from app.dependencies import get_db
 from app.main import app
 from app.models.usuario import Usuario
 
-# Base de datos SQLite en memoria para tests aislados y rápidos
-SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
+# Base de datos SQLite en archivo temporal único — NO StaticPool para evitar
+# que comparta conexión con el engine de conftest.py (que usa StaticPool en memoria)
+_DB_FILE = os.path.join(os.path.dirname(__file__), "_test_full_suite_tmp.db")
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{_DB_FILE}"
 
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL,
     connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
 )
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -31,10 +32,27 @@ def override_get_db():
         db.close()
 
 
-app.dependency_overrides[get_db] = override_get_db
+# Fixture autouse a nivel de módulo que restaura el override al engine propio
+# y recrea las tablas limpias antes de que corran estos tests
+@pytest.fixture(scope="module", autouse=True)
+def _setup_full_suite_db():
+    """Recrea la DB de este módulo limpia y aplica el override antes de cada test de esta suite."""
+    # Limpiar archivo previo si existe
+    if os.path.exists(_DB_FILE):
+        os.remove(_DB_FILE)
+    Base.metadata.create_all(bind=engine)
+    # Aplicar el override de este módulo (sobreescribe al de conftest)
+    app.dependency_overrides[get_db] = override_get_db
+    yield
+    # Al terminar la suite, cerrar el engine y limpiar el archivo temporal
+    engine.dispose()
+    Base.metadata.drop_all(bind=engine)
+    try:
+        if os.path.exists(_DB_FILE):
+            os.remove(_DB_FILE)
+    except PermissionError:
+        pass  # En Windows el archivo puede tardar en liberarse; se limpiará en el próximo run
 
-# Crear tablas en memoria
-Base.metadata.create_all(bind=engine)
 
 client = TestClient(app)
 
