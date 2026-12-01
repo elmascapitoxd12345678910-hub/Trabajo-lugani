@@ -1,4 +1,4 @@
-"""Servicio de lÃ³gica de negocio para productos del catÃ¡logo."""
+"""Servicio de lÃƒÂ³gica de negocio para productos del catÃƒÂ¡logo."""
 from decimal import Decimal
 from typing import Optional
 from sqlalchemy.orm import Session
@@ -15,7 +15,7 @@ def listar_productos(
     categoria: Optional[str] = None,
     precio_max: Optional[Decimal] = None,
 ) -> list[Producto]:
-    """Obtiene la lista de productos con paginaciÃ³n y filtros opcionales."""
+    """Obtiene la lista de productos con paginaciÃƒÂ³n y filtros opcionales."""
     query = db.query(Producto)
 
     if nombre:
@@ -38,7 +38,7 @@ def crear_producto(db: Session, datos: ProductoCreate) -> Producto:
     precio_a_guardar = datos.precio_final if datos.precio_final is not None else datos.precio
     imagen_a_guardar = datos.imagen_url or datos.imagen
 
-    # CÃ¡lculo automÃ¡tico de cuotas_valor si no se enviÃ³ o es 0 pero hay cuotas > 1
+    # CÃƒÂ¡lculo automÃƒÂ¡tico de cuotas_valor si no se enviÃƒÂ³ o es 0 pero hay cuotas > 1
     cuotas_val = datos.cuotas_valor
     if (cuotas_val is None or cuotas_val == Decimal("0.0")) and datos.cuotas_cantidad and datos.cuotas_cantidad > 1 and precio_a_guardar:
         cuotas_val = round(precio_a_guardar / datos.cuotas_cantidad, 2)
@@ -93,12 +93,14 @@ def actualizar_producto(
 
 
 def eliminar_producto(db: Session, producto_id: int) -> bool:
-    """Elimina un producto del catÃ¡logo."""
+    """Elimina un producto del catÃƒÂ¡logo."""
     producto = obtener_producto_por_id(db, producto_id)
     if not producto:
         return False
 
-    producto.stock = 0
+    from app.models.pedido import ItemPedido
+    db.query(ItemPedido).filter(ItemPedido.producto_id == producto.id).delete()
+    db.delete(producto)
     db.commit()
     return True
 
