@@ -68,7 +68,7 @@ Ejecuta el servidor ASGI Uvicorn con recarga automática activa (*hot reload*):
 uvicorn app.main:app --reload
 ```
 
-El servicio estará disponible en: [http://127.0.0.1:8000](http://127.0.0.1:8000)
+El servicio estará disponible en: [https://stickerlab-backend-vk3n.onrender.com](https://stickerlab-backend-vk3n.onrender.com)
 
 ---
 
@@ -76,9 +76,9 @@ El servicio estará disponible en: [http://127.0.0.1:8000](http://127.0.0.1:8000
 
 FastAPI genera automáticamente documentación interactiva basada en OpenAPI:
 
-* **Swagger UI:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)  
+* **Swagger UI:** [https://stickerlab-backend-vk3n.onrender.com/docs](https://stickerlab-backend-vk3n.onrender.com/docs)  
   Permite explorar y probar interactivamente todos los endpoints disponibles.
-* **ReDoc:** [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)  
+* **ReDoc:** [https://stickerlab-backend-vk3n.onrender.com/redoc](https://stickerlab-backend-vk3n.onrender.com/redoc)  
   Documentación estructurada y detallada de los esquemas y contratos de datos.
 
 ---
