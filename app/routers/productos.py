@@ -1,4 +1,4 @@
-"""Endpoints para la gestión y consulta del catálogo de productos e imágenes."""
+"""Endpoints para la gestiÃ³n y consulta del catÃ¡logo de productos e imÃ¡genes."""
 from decimal import Decimal
 from typing import Optional
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
@@ -17,8 +17,8 @@ router = APIRouter(prefix="/productos", tags=["Productos"])
 @router.get(
     "",
     response_model=list[ProductoOut],
-    summary="Listar catálogo de productos",
-    description="Obtiene los productos con paginación y filtros opcionales de búsqueda.",
+    summary="Listar catÃ¡logo de productos",
+    description="Obtiene los productos con paginaciÃ³n y filtros opcionales de bÃºsqueda.",
 )
 @router.get(
     "/",
@@ -26,18 +26,18 @@ router = APIRouter(prefix="/productos", tags=["Productos"])
     include_in_schema=False,
 )
 def listar_productos(
-    page: int = Query(default=0, ge=0, description="Número de página (base 0). Alternativa a skip."),
+    page: int = Query(default=0, ge=0, description="NÃºmero de pÃ¡gina (base 0). Alternativa a skip."),
     skip: int = Query(default=0, ge=0, description="Cantidad de registros a omitir (alternativa a page)"),
-    limit: int = Query(default=12, ge=1, le=100, description="Cantidad máxima a retornar"),
+    limit: int = Query(default=12, ge=1, le=100, description="Cantidad mÃ¡xima a retornar"),
     nombre: Optional[str] = Query(default=None, description="Filtro por coincidencia de nombre"),
-    categoria: Optional[str] = Query(default=None, description="Filtro por categoría temática (e.g. Gaming, Anime, Música, Argentina)"),
+    categoria: Optional[str] = Query(default=None, description="Filtro por categorÃ­a temÃ¡tica (e.g. Gaming, Anime, MÃºsica, Argentina)"),
     precio_max: Optional[Decimal] = Query(default=None, ge=Decimal("0.0"), description="Filtro por precio tope"),
     db: Session = Depends(get_db),
 ) -> list[Producto]:
     """Retorna la lista de productos filtrada y paginada.
 
     Acepta tanto `page` (base 0, estilo frontend) como `skip` (offset directo).
-    Si se envía `page`, el offset real se calcula como page * limit.
+    Si se envÃ­a `page`, el offset real se calcula como page * limit.
     """
     # Compatibilidad: page toma precedencia sobre skip cuando es > 0
     offset = page * limit if page > 0 else skip
@@ -50,7 +50,7 @@ def listar_productos(
     "/{id}",
     response_model=ProductoOut,
     summary="Obtener detalle de un producto",
-    description="Retorna la ficha técnica y comercial del producto.",
+    description="Retorna la ficha tÃ©cnica y comercial del producto.",
 )
 @router.get(
     "/{id}/",
@@ -89,7 +89,7 @@ def crear_producto(
     db: Session = Depends(get_db),
     admin_user: Usuario = Depends(require_admin),
 ) -> Producto:
-    """Crea un producto en el catálogo previa autorización como admin."""
+    """Crea un producto en el catÃ¡logo previa autorizaciÃ³n como admin."""
     return producto_service.crear_producto(db, datos_producto)
 
 
@@ -135,7 +135,7 @@ def actualizar_producto(
     "/{id}",
     status_code=status.HTTP_200_OK,
     summary="Eliminar producto",
-    description="Exclusivo administradores. Da de baja un producto del catálogo.",
+    description="Exclusivo administradores. Da de baja un producto del catÃ¡logo.",
 )
 @router.delete(
     "/{id}/",
@@ -147,7 +147,7 @@ def eliminar_producto(
     db: Session = Depends(get_db),
     admin_user: Usuario = Depends(require_admin),
 ) -> dict[str, str]:
-    """Elimina permanentemente un producto del catálogo."""
+    """Elimina permanentemente un producto del catÃ¡logo."""
     eliminado = producto_service.eliminar_producto(db, id)
     if not eliminado:
         raise HTTPException(
@@ -163,7 +163,7 @@ def eliminar_producto(
     summary="Subir imagen de producto",
     description=(
         "Exclusivo administradores. Sube y valida la imagen en 3 capas: "
-        "extensión permitida, tamaño menor a 2MB y firma/magic bytes real."
+        "extensiÃ³n permitida, tamaÃ±o menor a 2MB y firma/magic bytes real."
     ),
 )
 @router.post(
@@ -185,9 +185,9 @@ async def subir_imagen_producto(
             detail="Producto no encontrado",
         )
 
-    # Validación y guardado en 3 capas de seguridad
+    # ValidaciÃ³n y guardado en 3 capas de seguridad
     imagen_url = await validar_y_guardar_imagen_producto(producto_id=id, file=archivo)
 
-    # Actualización del registro en la base de datos
+    # ActualizaciÃ³n del registro en la base de datos
     producto_actualizado = producto_service.actualizar_imagen_producto(db, id, imagen_url)
     return producto_actualizado
