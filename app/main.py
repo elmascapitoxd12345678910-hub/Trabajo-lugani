@@ -1,4 +1,4 @@
-"""Punto de entrada principal de la aplicación FastAPI."""
+"""Punto de entrada principal de la aplicaciÃ³n FastAPI."""
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import Depends, FastAPI
@@ -10,15 +10,15 @@ from sqlalchemy import text
 
 from app.core.config import settings
 from app.db.database import Base, engine, get_db
-import app.models  # noqa: F401 – registra todos los modelos en Base.metadata
+import app.models  # noqa: F401 â€“ registra todos los modelos en Base.metadata
 from app.routers import auth_router, pedidos_router, productos_router, usuarios_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Crea todas las tablas e inicializa el catálogo si está vacío."""
+    """Crea todas las tablas e inicializa el catÃ¡logo si estÃ¡ vacÃ­o."""
     Base.metadata.create_all(bind=engine)
-    # Migración defensiva: asegurar columna categoria en SQLite si la tabla productos ya existía
+    # MigraciÃ³n defensiva: asegurar columna categoria en SQLite si la tabla productos ya existÃ­a
     try:
         with engine.connect() as conn:
             result = conn.execute(text("PRAGMA table_info(productos)"))
@@ -38,26 +38,26 @@ async def lifespan(app: FastAPI):
     yield
 
 
-# Inicialización de la aplicación FastAPI con metadata descriptiva
+# InicializaciÃ³n de la aplicaciÃ³n FastAPI con metadata descriptiva
 app = FastAPI(
     lifespan=lifespan,
     title=settings.PROJECT_NAME,
     description=(
         "Backend profesional de E-Commerce conforme a la Ley 24.240 de Defensa del Consumidor, "
-        "Disposición 954/2025 (Botón de Arrepentimiento) y Ley 25.326 de Protección de Datos Personales."
+        "DisposiciÃ³n 954/2025 (BotÃ³n de Arrepentimiento) y Ley 25.326 de ProtecciÃ³n de Datos Personales."
     ),
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
 )
 
-# Configuración de CORSMiddleware
-# En desarrollo: acepta todos los orígenes de la lista del .env (incluye todos los puertos de Vite)
+# ConfiguraciÃ³n de CORSMiddleware
+# En desarrollo: acepta todos los orÃ­genes de la lista del .env (incluye todos los puertos de Vite)
 _cors_origins = settings.origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=["*"],
@@ -73,13 +73,13 @@ class StaticConCache(StaticFiles):
         return respuesta
 
 
-# Creación garantizada y montaje del directorio de archivos estáticos
+# CreaciÃ³n garantizada y montaje del directorio de archivos estÃ¡ticos
 Path("uploads/productos").mkdir(parents=True, exist_ok=True)
 Path("app/static/demo").mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticConCache(directory="uploads"), name="static")
 app.mount("/demo", StaticConCache(directory="app/static/demo"), name="demo")
 
-# Inclusión modular de routers
+# InclusiÃ³n modular de routers
 app.include_router(auth_router)
 app.include_router(productos_router)
 app.include_router(pedidos_router)
@@ -96,7 +96,7 @@ def salud(db: Session = Depends(get_db)):
     "/",
     tags=["General"],
     summary="Estado de la API y marco normativo",
-    description="Endpoint raíz de verificación de disponibilidad y conformidad legal.",
+    description="Endpoint raÃ­z de verificaciÃ³n de disponibilidad y conformidad legal.",
 )
 def root() -> dict[str, str]:
     """Retorna el estado de disponibilidad y cumplimiento legal del servicio."""
@@ -105,7 +105,7 @@ def root() -> dict[str, str]:
         "status": "online",
         "normativa": (
             "En cumplimiento estricto con la Ley 24.240 (Defensa del Consumidor), "
-            "Disposición 954/2025 y Ley 25.326 (Protección de los Datos Personales)."
+            "DisposiciÃ³n 954/2025 y Ley 25.326 (ProtecciÃ³n de los Datos Personales)."
         ),
     }
 
